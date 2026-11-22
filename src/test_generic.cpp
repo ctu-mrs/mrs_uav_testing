@@ -2057,7 +2057,13 @@ UAVHandler::validateReferenceArray(const mrs_msgs::srv::ValidateReferenceArray::
 
 void UAVHandler::sleep(const double &duration) {
 
-  clock_->sleep_for(std::chrono::duration<double>(duration));
+  // sleep_for() throws once the context is shut down (e.g., by SIGINT from launch_testing at the end of a
+  // test), which would abort the test process instead of letting the caller see !rclcpp::ok() and return
+  try {
+    clock_->sleep_for(std::chrono::duration<double>(duration));
+  }
+  catch (const std::runtime_error &e) {
+  }
 }
 
 //}
@@ -2066,7 +2072,13 @@ void UAVHandler::sleep(const double &duration) {
 
 void TestGeneric::sleep(const double &duration) {
 
-  clock_->sleep_for(std::chrono::duration<double>(duration));
+  // sleep_for() throws once the context is shut down (e.g., by SIGINT from launch_testing at the end of a
+  // test), which would abort the test process instead of letting the caller see !rclcpp::ok() and return
+  try {
+    clock_->sleep_for(std::chrono::duration<double>(duration));
+  }
+  catch (const std::runtime_error &e) {
+  }
 }
 
 //}
